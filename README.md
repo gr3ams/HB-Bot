@@ -1,8 +1,12 @@
-# HB-Bot 2.0
+# HB-Bot 2.1
 
 A Telegram bot for birthday reminders in Russian and English. Each person can
-choose a language and UTC offset in Settings. The bot sends one reminder a week
-before the birthday and another on the day, at the selected local time.
+choose a language and time zone in Settings. The time zone picker shows the
+current time in each UTC offset. Menus and prompts update in place to keep the
+chat tidy. The bot sends one reminder a week before a birthday and another on
+the day, at the selected local time. The Russian screens use the original
+HB-BOT wording, emoji, and command names, with inline buttons replacing the old
+reply keyboard so the main screen can be edited instead of reposted.
 
 ## Setup
 
@@ -30,7 +34,8 @@ before the birthday and another on the day, at the selected local time.
 - `/start` — open the main menu
 - `/add` — add a birthday (`DD-MM HH:MM`, for example `10-09 09:30`)
 - `/list` — show reminders; tap a reminder to delete it
-- `/settings` — choose Russian or English and set a UTC offset such as `+03:00`
+- `/settings` — choose Russian or English and pick a time zone by comparing its
+  displayed time with your local clock
 - `/help` — show help
 
 The bot creates an empty `birthdays.sqlite3` database on first launch.

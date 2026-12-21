@@ -114,5 +114,5 @@ def has_sent(reminder_id: int, year: int, kind: str) -> bool:
 
 
 def mark_sent(reminder_id: int, year: int, kind: str) -> None:
-    with connect() as db:
+    with connection_scope() as db:
         db.execute("INSERT OR IGNORE INTO sent_notifications(reminder_id, year, kind) VALUES (?, ?, ?)", (reminder_id, year, kind))
