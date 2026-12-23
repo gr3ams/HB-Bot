@@ -36,9 +36,11 @@ def init_db() -> None:
         db.executescript("""
             CREATE TABLE IF NOT EXISTS users (
                 chat_id INTEGER PRIMARY KEY,
-                language TEXT NOT NULL DEFAULT 'ru' CHECK(language IN ('ru', 'en')),
+                language TEXT NOT NULL DEFAULT 'en' CHECK(language IN ('ru', 'en')),
                 utc_offset_minutes INTEGER NOT NULL DEFAULT 0
-                    CHECK(utc_offset_minutes BETWEEN -840 AND 840)
+                    CHECK(utc_offset_minutes BETWEEN -840 AND 840),
+                remind_at TEXT NOT NULL DEFAULT '00:01',
+                timezone_set INTEGER NOT NULL DEFAULT 0 CHECK(timezone_set IN (0, 1))
             );
             CREATE TABLE IF NOT EXISTS reminders (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -46,8 +48,7 @@ def init_db() -> None:
                 name TEXT NOT NULL,
                 month INTEGER NOT NULL CHECK(month BETWEEN 1 AND 12),
                 day INTEGER NOT NULL CHECK(day BETWEEN 1 AND 31),
-                remind_at TEXT NOT NULL,
-                UNIQUE(chat_id, name, month, day, remind_at)
+                remind_at TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS sent_notifications (
                 reminder_id INTEGER NOT NULL REFERENCES reminders(id) ON DELETE CASCADE,
@@ -56,6 +57,10 @@ def init_db() -> None:
                 PRIMARY KEY(reminder_id, year, kind)
             );
         """)
+        columns = {row["name"] for row in db.execute("PRAGMA table_info(users)")}
+        if "timezone_set" not in columns:
+            db.execute("ALTER TABLE users ADD COLUMN timezone_set INTEGER NOT NULL DEFAULT 0")
+            db.execute("UPDATE users SET timezone_set=1 WHERE utc_offset_minutes != 0")
 
 
 def get_user(chat_id: int) -> dict[str, Any] | None:
@@ -76,13 +81,19 @@ def set_language(chat_id: int, language: str) -> None:
 
 def set_timezone(chat_id: int, offset_minutes: int) -> None:
     with connection_scope() as db:
-        db.execute("INSERT INTO users(chat_id, utc_offset_minutes) VALUES (?, ?) ON CONFLICT(chat_id) DO UPDATE SET utc_offset_minutes=excluded.utc_offset_minutes", (chat_id, offset_minutes))
+        db.execute("INSERT INTO users(chat_id, utc_offset_minutes, timezone_set) VALUES (?, ?, 1) ON CONFLICT(chat_id) DO UPDATE SET utc_offset_minutes=excluded.utc_offset_minutes, timezone_set=1", (chat_id, offset_minutes))
 
 
-def add_reminder(chat_id: int, name: str, month: int, day: int, remind_at: str) -> None:
+def set_reminder_time(chat_id: int, remind_at: str) -> None:
+    with connection_scope() as db:
+        db.execute("INSERT INTO users(chat_id, remind_at) VALUES (?, ?) ON CONFLICT(chat_id) DO UPDATE SET remind_at=excluded.remind_at", (chat_id, remind_at))
+        db.execute("UPDATE reminders SET remind_at=? WHERE chat_id=?", (remind_at, chat_id))
+
+
+def add_reminder(chat_id: int, name: str, month: int, day: int) -> None:
     with connection_scope() as db:
         db.execute("INSERT OR IGNORE INTO users(chat_id) VALUES (?)", (chat_id,))
-        db.execute("INSERT OR IGNORE INTO reminders(chat_id, name, month, day, remind_at) VALUES (?, ?, ?, ?, ?)", (chat_id, name, month, day, remind_at))
+        db.execute("INSERT OR IGNORE INTO reminders(chat_id, name, month, day, remind_at) VALUES (?, ?, ?, ?, (SELECT remind_at FROM users WHERE chat_id=?))", (chat_id, name, month, day, chat_id))
 
 
 def get_reminders(chat_id: int) -> list[dict[str, Any]]:

@@ -1,12 +1,18 @@
-# HB-Bot 2.1
+# HB-Bot 2.2.1
 
 A Telegram bot for birthday reminders in Russian and English. Each person can
 choose a language and time zone in Settings. The time zone picker shows the
 current time in each UTC offset. Menus and prompts update in place to keep the
-chat tidy. The bot sends one reminder a week before a birthday and another on
-the day, at the selected local time. The Russian screens use the original
-HB-BOT wording, emoji, and command names, with inline buttons replacing the old
-reply keyboard so the main screen can be edited instead of reposted.
+chat tidy. Event dates are entered in the natural order for each language.
+Reminder time is configured once in Settings and defaults to 00:01. English
+uses 12-hour input (for example `12:01AM`); Russian uses 24-hour input (for
+example `00:01`). The chosen time is used for both reminders, on the event day
+and one week earlier. Set the time zone in Settings so the reminder follows
+your local clock; a new account defaults to UTC. New users see English first
+and can switch to Russian from the welcome screen. `/start` opens the time-zone
+step first; after saving it, the bot explains its features and adds one
+persistent Menu button at the bottom of the chat. Use `/menu` or that button
+to open the main menu.
 
 ## Setup
 
@@ -31,11 +37,12 @@ reply keyboard so the main screen can be edited instead of reposted.
 
 ## Commands
 
-- `/start` — open the main menu
-- `/add` — add a birthday (`DD-MM HH:MM`, for example `10-09 09:30`)
-- `/list` — show reminders; tap a reminder to delete it
-- `/settings` — choose Russian or English and pick a time zone by comparing its
-  displayed time with your local clock
+- `/start` — begin setup with the time-zone picker
+- `/menu` — open the main menu
+- `/add` — add an event by name and date
+- `/list` — show events
+- `/delete_reminder` — choose an event to delete
+- `/settings` — choose language, time zone, and reminder time
 - `/help` — show help
 
 The bot creates an empty `birthdays.sqlite3` database on first launch.
