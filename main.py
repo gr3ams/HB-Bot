@@ -1,4 +1,4 @@
-"""HB-Bot 2.2.1: timezone-first setup and a persistent menu button."""
+"""HB-Bot 2.2: localized event dates and configurable reminder time."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ TEXT = {
         "choose_timezone": "🌏 <b>Часовой пояс</b>\n\n{status}\n\nСверь часы на телефоне с вариантами ниже. Формат кнопки: смещение от UTC · местное время сейчас. Нажми подходящую строку.",
         "selected": "ТЕКУЩИЙ",
         "tz_current": "Сейчас выбран: <b>{offset} · {current_time}</b>.", "tz_default": "Пояс ещё не выбран. Пока используется <b>{offset} · {current_time}</b> (UTC по умолчанию).",
-        "timezone_complete": "✅ <b>Часовой пояс сохранён: {offset}</b>.",
+        "timezone_complete": "✅ <b>Настройка завершена!</b>\n\n🌏 Установлен часовой пояс: <b><i>{offset}</i></b>!\n\n{menu}",
         "refresh": "🔄 Обновить время", "timezone_saved": "✅ Часовой пояс сохранён: <b>{offset}</b>.",
         "name": "✏️ Напишите название события или имя именинника:", "birthday": "📆 Напишите дату в формате <code>11 Сентября</code>.",
         "time_prompt": "⏰ Напишите время в <b>24-часовом формате</b>, например <code>00:01</code> или <code>19:30</code>. Уведомление придёт в этот момент в день события и за неделю до него. По умолчанию: <code>00:01</code>.",
@@ -41,7 +41,6 @@ TEXT = {
         "added": "✅ Событие создано: <b>{name}</b>\n📅 {date}\n⏰ Время напоминания: {time}.", "empty": "Событий пока нет.",
         "list": "Ваши события:", "delete_list": "Выберите событие для удаления:", "deleted": "✅ Событие удалено.", "confirm_delete": "Удалить это событие?\n\n<b>{name}</b> · {date}", "delete_yes": "Удалить ❌", "delete_no": "Отмена",
         "time_saved": "✅ Время напоминания сохранено: <b>{time}</b>.", "current_time": "Текущее время напоминания: <b>{time}</b>.",
-        "menu_button": "📋 Меню", "setup_intro": "🎉 <b>Настройка завершена!</b>\n\n📆 Добавляйте дни рождения и события — дата вводится в привычном для выбранного языка формате.\n\n🔔 Бот напомнит за неделю и в сам день. Время можно изменить в ⚙️ Настройках.\n\n🌐 Там же можно поменять язык и часовой пояс.\n\nГлавное меню открывается командой /menu или кнопкой внизу.",
         "cancel": "Отмена", "back": "‹ Назад", "help": "Откройте меню кнопкой ниже. Дата вводится как ДД-ММ, время — в вашем часовом поясе.",
         "week": "❗️🎉\nЧерез <b>неделю день</b> рождения у <b><u><i>{name}!</i></u></b>\n\nНе забудь купить подарок 🎁😼!", "today": "⏰🎉\n<b>Сегодня</b> день рождения у <b><u><i>{name}!</i></u></b>",
     },
@@ -52,7 +51,7 @@ TEXT = {
         "choose_timezone": "🌏 <b>Time zone</b>\n\n{status}\n\nCompare your phone clock with the options below. Each button shows the UTC offset and the current local time. Tap the matching time.",
         "selected": "CURRENT",
         "tz_current": "Currently selected: <b>{offset} · {current_time}</b>.", "tz_default": "No time zone selected yet. Using <b>{offset} · {current_time}</b> (UTC default).",
-        "timezone_complete": "✅ <b>Time zone saved: {offset}</b>.",
+        "timezone_complete": "✅ <b>Setup complete!</b>\n\n🌏 Time zone set to <b><i>{offset}</i></b>.\n\n{menu}",
         "refresh": "🔄 Refresh times", "timezone_saved": "✅ Time zone saved: <b>{offset}</b>.",
         "name": "✏️ What is the event name?", "birthday": "📆 Send the date as <code>September 11</code>.",
         "time_prompt": "⏰ Send the reminder time in <b>12-hour format</b>, for example <code>12:01AM</code> or <code>7:30PM</code>. This applies on the event day and one week before. Default: <code>12:01AM</code>.",
@@ -60,7 +59,6 @@ TEXT = {
         "added": "✅ Event created: <b>{name}</b>\n📅 {date}\n⏰ Reminder time: {time}.", "empty": "No events yet.",
         "list": "Your events:", "delete_list": "Choose an event to delete:", "deleted": "✅ Event deleted.", "confirm_delete": "Delete this event?\n\n<b>{name}</b> · {date}", "delete_yes": "Delete ❌", "delete_no": "Cancel",
         "time_saved": "✅ Reminder time saved: <b>{time}</b>.", "current_time": "Current reminder time: <b>{time}</b>.",
-        "menu_button": "📋 Menu", "setup_intro": "🎉 <b>Setup is complete!</b>\n\n📆 Add birthdays and events using the date format for your language.\n\n🔔 The bot reminds you one week before and on the event day. Change the reminder time in ⚙️ Settings.\n\n🌐 You can also change your language and time zone there.\n\nOpen the main menu with /menu or the button below.",
         "cancel": "Cancel", "back": "‹ Back", "help": "Open the menu below. Dates use DD-MM and times use your time zone.",
         "week": "{name}’s birthday is in one week 🎁", "today": "Today is {name}’s birthday 🎉",
     },
@@ -122,7 +120,7 @@ def home_keyboard(chat_id: int) -> types.InlineKeyboardMarkup:
 def welcome_keyboard(chat_id: int) -> types.InlineKeyboardMarkup:
     keyboard = types.InlineKeyboardMarkup()
     keyboard.add(types.InlineKeyboardButton(tr(chat_id, "begin"), callback_data="begin"))
-    keyboard.add(types.InlineKeyboardButton(tr(chat_id, "switch_ru"), callback_data="setup_lang:ru"))
+    keyboard.add(types.InlineKeyboardButton(tr(chat_id, "switch_ru"), callback_data="lang:ru"))
     return keyboard
 
 
@@ -167,7 +165,7 @@ def event_date_label(chat_id: int, day: int, month: int) -> str:
     return f"{english[month - 1]} {day}" if language(chat_id) == "en" else f"{day} {russian[month - 1]}"
 
 
-def timezone_keyboard(chat_id: int, setup: bool = False) -> types.InlineKeyboardMarkup:
+def timezone_keyboard(chat_id: int) -> types.InlineKeyboardMarkup:
     keyboard = types.InlineKeyboardMarkup(row_width=3)
     now = datetime.now(timezone.utc)
     user = get_user(chat_id)
@@ -178,7 +176,7 @@ def timezone_keyboard(chat_id: int, setup: bool = False) -> types.InlineKeyboard
     state_label = tr(chat_id, "selected") if is_set else ("ПО УМОЛЧАНИЮ" if language(chat_id) == "ru" else "DEFAULT")
     keyboard.add(types.InlineKeyboardButton(
         f"{'✅' if is_set else '⚠️'} {selected_label} · {selected_time}  ({state_label})",
-        callback_data=f"{'setup_tz' if setup else 'tz'}:{selected_offset}",
+        callback_data=f"tz:{selected_offset}",
     ))
     choices = []
     for offset in range(-12, 15):
@@ -187,26 +185,13 @@ def timezone_keyboard(chat_id: int, setup: bool = False) -> types.InlineKeyboard
             continue
         local = now.astimezone(timezone(timedelta(hours=offset)))
         label = f"{format_utc_offset(offset_minutes)} · {local:%H:%M}"
-        choices.append(types.InlineKeyboardButton(label, callback_data=f"{'setup_tz' if setup else 'tz'}:{offset_minutes}"))
+        choices.append(types.InlineKeyboardButton(label, callback_data=f"tz:{offset_minutes}"))
     keyboard.add(*choices)
-    keyboard.add(types.InlineKeyboardButton(tr(chat_id, "refresh"), callback_data="setup_timezone" if setup else "timezone"))
-    if not setup:
-        keyboard.add(types.InlineKeyboardButton(tr(chat_id, "back"), callback_data="settings"))
+    keyboard.add(
+        types.InlineKeyboardButton(tr(chat_id, "refresh"), callback_data="timezone"),
+        types.InlineKeyboardButton(tr(chat_id, "back"), callback_data="settings"),
+    )
     return keyboard
-
-
-def persistent_menu_keyboard(chat_id: int) -> types.ReplyKeyboardMarkup:
-    keyboard = types.ReplyKeyboardMarkup(resize_keyboard=True, is_persistent=True, one_time_keyboard=False)
-    keyboard.add(types.KeyboardButton(tr(chat_id, "menu_button")))
-    return keyboard
-
-
-def finish_setup(chat_id: int, message_id: int) -> None:
-    # Leave a clear confirmation in the setup panel, then introduce the bot
-    # while installing the single persistent menu button.
-    render(chat_id, tr(chat_id, "timezone_complete", offset=format_utc_offset((get_user(chat_id) or {}).get("utc_offset_minutes", 0))), None, message_id)
-    sent = bot.send_message(chat_id, tr(chat_id, "setup_intro"), reply_markup=persistent_menu_keyboard(chat_id), parse_mode="HTML")
-    panels[chat_id] = sent.message_id
 
 
 def format_utc_offset(offset_minutes: int) -> str:
@@ -229,15 +214,8 @@ def start_add(chat_id: int, message_id: int | None = None) -> None:
     bot.register_next_step_handler(prompt, receive_name)
 
 
-def is_menu_request(message: types.Message) -> bool:
-    return message.text == "/menu" or message.text == tr(message.chat.id, "menu_button")
-
-
 def receive_name(message: types.Message) -> None:
     chat_id = message.chat.id
-    if is_menu_request(message):
-        render(chat_id, tr(chat_id, "home"), home_keyboard(chat_id))
-        return
     name = (message.text or "").strip()[:100]
     if not name or name.startswith("/"):
         prompt = render(chat_id, tr(chat_id, "bad_name"), back_keyboard(chat_id))
@@ -249,9 +227,6 @@ def receive_name(message: types.Message) -> None:
 
 def receive_date(message: types.Message, name: str) -> None:
     chat_id = message.chat.id
-    if is_menu_request(message):
-        render(chat_id, tr(chat_id, "home"), home_keyboard(chat_id))
-        return
     parsed = parse_event_date(message.text or "", language(chat_id))
     if parsed is None:
         prompt = render(chat_id, tr(chat_id, "bad_date"), back_keyboard(chat_id))
@@ -322,9 +297,6 @@ def parse_reminder_time(value: str, lang: str) -> str | None:
 
 def receive_reminder_time(message: types.Message) -> None:
     chat_id = message.chat.id
-    if is_menu_request(message):
-        render(chat_id, tr(chat_id, "home"), home_keyboard(chat_id))
-        return
     lang = language(chat_id)
     parsed = parse_reminder_time(message.text or "", lang)
     if parsed is None:
@@ -335,7 +307,7 @@ def receive_reminder_time(message: types.Message) -> None:
     render(chat_id, tr(chat_id, "time_saved", time=format_reminder_time(parsed, lang)), settings_keyboard(chat_id))
 
 
-@bot.message_handler(commands=["start", "set", "menu", "settings", "add", "reminder", "list", "delete_reminder", "help"])
+@bot.message_handler(commands=["start", "set", "settings", "add", "reminder", "list", "delete_reminder", "help"])
 def commands(message: types.Message) -> None:
     chat_id = message.chat.id
     ensure_user(chat_id)
@@ -348,9 +320,7 @@ def commands(message: types.Message) -> None:
         first_screen = bot.send_message(chat_id, text, reply_markup=welcome_keyboard(chat_id), parse_mode="HTML")
         panels[chat_id] = first_screen.message_id
     elif command == "/set":
-        render(chat_id, timezone_prompt(chat_id), timezone_keyboard(chat_id, setup=True))
-    elif command == "/menu":
-        render(chat_id, tr(chat_id, "home"), home_keyboard(chat_id))
+        render(chat_id, timezone_prompt(chat_id), timezone_keyboard(chat_id))
     elif command == "/settings":
         render(chat_id, tr(chat_id, "settings"), settings_keyboard(chat_id))
     elif command in ("/add", "/reminder"):
@@ -371,9 +341,7 @@ def callbacks(call: types.CallbackQuery) -> None:
     if data == "home":
         render(chat_id, tr(chat_id, "home"), home_keyboard(chat_id), call.message.message_id)
     elif data == "begin":
-        render(chat_id, timezone_prompt(chat_id), timezone_keyboard(chat_id, setup=True), call.message.message_id)
-    elif data == "setup_timezone":
-        render(chat_id, timezone_prompt(chat_id), timezone_keyboard(chat_id, setup=True), call.message.message_id)
+        render(chat_id, tr(chat_id, "home"), home_keyboard(chat_id), call.message.message_id)
     elif data == "info":
         if language(chat_id) == "ru":
             info = f"👋 Привет, <b>{html.escape(call.from_user.first_name or '')}!</b>\n\nЯ <i><u>HB-BOT</u></i>! Я создан, чтобы напоминать вам о днях рождения ваших знакомых, близких и не только людей 🎊.\n\n⏰ Я напомню о дне рождения за неделю и непосредственно в сам день.\n\nMade by greams 2023"
@@ -387,11 +355,6 @@ def callbacks(call: types.CallbackQuery) -> None:
         keyboard.add(types.InlineKeyboardButton("Русский", callback_data="lang:ru"), types.InlineKeyboardButton("English", callback_data="lang:en"))
         keyboard.add(types.InlineKeyboardButton(tr(chat_id, "back"), callback_data="settings"))
         render(chat_id, tr(chat_id, "choose_language"), keyboard, call.message.message_id)
-    elif data.startswith("setup_lang:"):
-        choice = data.split(":", 1)[1]
-        if choice in TEXT:
-            set_language(chat_id, choice)
-            render(chat_id, timezone_prompt(chat_id), timezone_keyboard(chat_id, setup=True), call.message.message_id)
     elif data.startswith("lang:"):
         choice = data.split(":", 1)[1]
         if choice in TEXT:
@@ -415,15 +378,6 @@ def callbacks(call: types.CallbackQuery) -> None:
             render(chat_id, tr(chat_id, "timezone_complete", offset=label, menu=tr(chat_id, "home")), home_keyboard(chat_id), call.message.message_id)
         except ValueError:
             render(chat_id, timezone_prompt(chat_id), timezone_keyboard(chat_id), call.message.message_id)
-    elif data.startswith("setup_tz:"):
-        try:
-            offset = int(data.split(":", 1)[1])
-            if not -840 <= offset <= 840 or offset % 60:
-                raise ValueError
-            set_timezone(chat_id, offset)
-            finish_setup(chat_id, call.message.message_id)
-        except ValueError:
-            render(chat_id, timezone_prompt(chat_id), timezone_keyboard(chat_id, setup=True), call.message.message_id)
     elif data == "add":
         start_add(chat_id, call.message.message_id)
     elif data == "list":
@@ -454,9 +408,6 @@ def callbacks(call: types.CallbackQuery) -> None:
 @bot.message_handler(func=lambda message: True, content_types=["text"])
 def fallback(message: types.Message) -> None:
     ensure_user(message.chat.id)
-    if is_menu_request(message):
-        render(message.chat.id, tr(message.chat.id, "home"), home_keyboard(message.chat.id))
-        return
     render(message.chat.id, tr(message.chat.id, "help"), home_keyboard(message.chat.id))
 
 
